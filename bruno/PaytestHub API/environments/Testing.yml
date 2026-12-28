@@ -1,0 +1,5 @@
+name: Testing
+variables:
+  - secret: true
+    name: BearerToken
+    description: ""

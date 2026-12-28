@@ -1,0 +1,19 @@
+info:
+  name: Unregister Multiplexer
+  type: http
+  seq: 9
+
+http:
+  method: DELETE
+  url: "{{ApiBaseUrl}}/cardhub/multiplexer"
+  body:
+    type: json
+    data: '"{{MultiplexerId}}"'
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

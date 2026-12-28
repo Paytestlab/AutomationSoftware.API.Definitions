@@ -1,0 +1,42 @@
+info:
+  name: /execute-test-set
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/test-runs-api/execute-test-set"
+  headers:
+    - name: accept
+      value: text/plain
+  body:
+    type: json
+    data: |-
+      {
+        "id": "{{TestSetId}}",
+        "agentId": "{{AgentId}}",
+        "environmentId": "{{EnvironmentId}}"
+      }
+  auth:
+    type: bearer
+    token: "{{BearerToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const responseBody = res.getBody();
+
+        test("Status code is 200", function () {
+            expect(res.getStatus()).to.equal(200);
+            bru.setCollectionVar("TestRunId", responseBody.testRunId);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: <br/>

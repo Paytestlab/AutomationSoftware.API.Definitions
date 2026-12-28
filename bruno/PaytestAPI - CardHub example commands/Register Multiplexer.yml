@@ -1,0 +1,27 @@
+info:
+  name: Register Multiplexer
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: "{{ApiBaseUrl}}/cardhub/register"
+  body:
+    type: json
+    data: "{\r
+
+      \  \"MacAddress\": \"1407E00012B1\",\r
+
+      \  \"Target\": \"10.1.1.73\",\r
+
+      \  \"Name\": \"Alpha\"\r
+
+      }"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

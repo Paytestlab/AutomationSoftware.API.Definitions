@@ -1,0 +1,41 @@
+info:
+  name: /abort-test-run
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: "{{ApiUrl}}/test-runs-api/abort-test-run"
+  headers:
+    - name: accept
+      value: text/plain
+      disabled: true
+  body:
+    type: json
+    data: |-
+      {
+        "id": "{{TestRunId}}"
+      }
+  auth:
+    type: bearer
+    token: "{{BearerToken}}"
+
+runtime:
+  scripts:
+    - type: after-response
+      code: |-
+        const responseBody = res.getBody();
+
+        test("Status code is 200", function () {
+            expect(res.getStatus()).to.equal(200);
+            bru.setCollectionVar("TestRunId", responseBody.testRunId);
+        });
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: <br/>

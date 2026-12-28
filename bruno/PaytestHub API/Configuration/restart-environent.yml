@@ -1,0 +1,30 @@
+info:
+  name: /restart-environent
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/configuration-api/restart-environment"
+  headers:
+    - name: accept
+      value: text/plain
+  body:
+    type: json
+    data: |-
+      {
+        "agentId": "{{AgentId}}",
+        "environmentId": "{{EnvironmentId}}"
+      }
+  auth:
+    type: bearer
+    token: "{{BearerToken}}"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: false
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
+
+docs: <br/>
