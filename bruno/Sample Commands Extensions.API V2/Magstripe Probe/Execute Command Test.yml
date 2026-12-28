@@ -1,0 +1,62 @@
+info:
+  name: Execute Command Test
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/ExecuteTest/:environmentId"
+  params:
+    - name: environmentId
+      value: "{{EnvironmentId}}"
+      type: path
+  body:
+    type: json
+    data: "[\r
+
+      \  {\r
+
+      \    \"target\": \"Mag-1\",\r
+
+      \    \"AutomationCommands\": [\r
+
+      \      {\r
+
+      \        \"Version\": \"text.v1\",\r
+
+      \        \"Command\": \"execute: {\\\"action\\\": \\\"trackset\\\", \\\"track1\\\":\\\"\\\",\\\"track2\\\":\\\"1407E0000810\\\",\\\"track3\\\":\\\"\\\"}\"\r
+
+      \      }\r
+
+      \    ]\r
+
+      \  }\r
+
+      ]"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: "test(\"Status test\", function () {\r
+
+        \    expect(res.getStatus()).to.equal(200);\r
+
+        });\r
+
+        \r
+
+        test(\"Validate Result\", function () {\r
+
+        \    var response = res.getBody();\r
+
+        \    expect(response.result.code).to.eql(0);\r
+
+        });"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

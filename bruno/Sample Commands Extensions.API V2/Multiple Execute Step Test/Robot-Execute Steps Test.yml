@@ -1,0 +1,60 @@
+info:
+  name: Robot-Execute Steps Test
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/ExecuteSteps/:environmentId"
+  params:
+    - name: environmentId
+      value: "{{EnvironmentId}}"
+      type: path
+  body:
+    type: json
+    data: "[\r
+
+      \  {\r
+
+      \    \"target\": \"Robot-1\",\r
+
+      \    \"AutomationCommands\": [\r
+
+      \      {\r
+
+      \        \"Command\": \"Insert;1;2;3;4;Ok;Eject\"\r
+
+      \      }\r
+
+      \    ]\r
+
+      \  }\r
+
+      ]"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: "test(\"Status test\", function () {\r
+
+        \    expect(res.getStatus()).to.equal(200);\r
+
+        });\r
+
+        \r
+
+        test(\"Validate Result\", function () {\r
+
+        \    var response = res.getBody();\r
+
+        \    expect(response.result.code).to.eql(0);\r
+
+        });"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

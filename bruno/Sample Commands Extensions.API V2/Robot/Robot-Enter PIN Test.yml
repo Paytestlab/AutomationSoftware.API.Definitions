@@ -1,0 +1,86 @@
+info:
+  name: Robot-Enter PIN Test
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/ExecuteTest/:environmentId"
+  params:
+    - name: environmentId
+      value: "{{EnvironmentId}}"
+      type: path
+  body:
+    type: json
+    data: "[\r
+
+      \  {\r
+
+      \    \"target\": \"Robot-1\",\r
+
+      \    \"AutomationCommands\": [\r
+
+      \      {\r
+
+      \        \"Version\": \"1.0\",\r
+
+      \        \"Command\": \"1\"\r
+
+      \      },\r
+
+      \      {\r
+
+      \        \"Command\": \"2\"\r
+
+      \      },\r
+
+      \      {\r
+
+      \        \"Command\": \"3\"\r
+
+      \      },\r
+
+      \      {\r
+
+      \        \"Command\": \"4\"\r
+
+      \      },\r
+
+      \      {\r
+
+      \        \"Command\": \"OK\"\r
+
+      \      }\r
+
+      \    ]\r
+
+      \  }\r
+
+      ]"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: "test(\"Status test\", function () {\r
+
+        \    expect(res.getStatus()).to.equal(200);\r
+
+        });\r
+
+        \r
+
+        test(\"Validate Result\", function () {\r
+
+        \    var response = res.getBody();\r
+
+        \    expect(response.result.code).to.eql(0);\r
+
+        });"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

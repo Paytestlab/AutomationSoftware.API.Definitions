@@ -1,0 +1,23 @@
+info:
+  name: Scan Slot
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{ApiBaseUrl}}/cardhub/scan-slot"
+  body:
+    type: json
+    data: |-
+      {
+        "MultiplexerId": "{{MultiplexerId}}",
+        "SlotIndex": 2
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

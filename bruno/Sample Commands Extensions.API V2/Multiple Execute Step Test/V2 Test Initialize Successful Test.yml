@@ -1,0 +1,35 @@
+info:
+  name: V2 Test Initialize Successful Test
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/TestInitialize/:environmentId"
+  headers:
+    - name: Content-Type
+      value: application/json
+  params:
+    - name: environmentId
+      value: "{{EnvironmentId}}"
+      type: path
+  body:
+    type: json
+    data: ""
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: "test(\"Status test\", function () {\r
+
+        \    expect(res.getStatus()).to.equal(200);\r
+
+        });"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

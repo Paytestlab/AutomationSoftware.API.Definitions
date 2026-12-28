@@ -1,0 +1,25 @@
+info:
+  name: Update Multiplexer
+  type: http
+  seq: 8
+
+http:
+  method: PUT
+  url: "{{ApiBaseUrl}}/cardhub/multiplexer"
+  body:
+    type: json
+    data: |-
+      {
+        "Id": "{{MultiplexerId}}",
+        "MacAddress": "1407E00012B1",
+        "Target": "10.1.1.73",
+        "Name": "Beta"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

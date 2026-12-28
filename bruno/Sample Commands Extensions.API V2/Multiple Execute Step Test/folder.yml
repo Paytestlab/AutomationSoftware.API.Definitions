@@ -1,0 +1,7 @@
+info:
+  name: Multiple Execute Step Test
+  type: folder
+  seq: 6
+
+request:
+  auth: inherit

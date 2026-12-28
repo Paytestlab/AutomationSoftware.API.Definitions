@@ -1,0 +1,54 @@
+info:
+  name: Select Slot
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/ExecuteAutomation/:environmentId"
+  params:
+    - name: environmentId
+      value: "{{EnvironmentId}}"
+      type: path
+  body:
+    type: json
+    data: "{\r
+
+      \  \"target\": \"Probe-1\",\r
+
+      \  \"AutomationCommand\": {\r
+
+      \    \"Command\": \"select --mux Sierra263 --slot 4\",\r
+
+      \    \"Format\": \"cli\"\r
+
+      \  }\r
+
+      }"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: "test(\"Status test\", function () {\r
+
+        \    expect(res.getStatus()).to.equal(200);\r
+
+        });\r
+
+        \r
+
+        test(\"Validate Result\", function () {\r
+
+        \    var response = res.getBody();\r
+
+        \    expect(response.result.code).to.eql(0);\r
+
+        });"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

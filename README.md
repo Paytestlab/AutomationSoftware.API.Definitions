@@ -1,6 +1,8 @@
 # PaytestLab API Definitions
 
-Postman collections, environments and documentation that show how to integrate with the PaytestLab APIs:
+Bruno and Postman collections, environments and documentation that show how to integrate with the PaytestLab APIs.
+
+> **Migration in progress:** we are moving from Postman to [Bruno](https://www.usebruno.com). The `bruno/` folder holds the same collections in Bruno format, and you should use it for new work. The `postman/` folder is kept while the migration is ongoing.
 
 | API | What it does | Reference documentation |
 |-----|--------------|-------------------------|
@@ -12,7 +14,11 @@ Postman collections, environments and documentation that show how to integrate w
 
 ```text
 docs/images/                                     # Diagrams used in this README
-postman/
+bruno/                                           # Bruno collections (preferred)
+├── Sample Commands Extensions.API V2/           # PaytestAPI sample requests, grouped by extension
+├── PaytestAPI - CardHub example commands/       # CardHub multiplexer and slot management
+└── PaytestHub API/                              # PaytestHub test-run API (with a `Testing` environment)
+postman/                                         # Postman collections (being phased out)
 ├── collections/
 │   ├── Sample Commands Extensions.API V2/       # PaytestAPI sample requests, grouped by extension
 │   ├── PaytestAPI - CardHub example commands/   # CardHub multiplexer and slot management
@@ -22,23 +28,42 @@ postman/
 .postman/resources.yaml                          # Links local files to the Postman cloud workspace
 ```
 
-Collections are stored in Postman's local file format (one `*.request.yaml` file per request and a `.resources/definition.yaml` per collection or folder). This format is used by Postman's [Native Git](https://learning.postman.com/docs/use/native-git/overview/) feature and requires the **Postman desktop app (v12 or later)**. The web app can't open it.
+Bruno collections use Bruno's YAML ([OpenCollection](https://docs.usebruno.com/)) format: one `*.yml` file per request, a `folder.yml` per folder and an `opencollection.yml` at the root of each collection.
+
+Postman collections are stored in Postman's local file format (one `*.request.yaml` file per request and a `.resources/definition.yaml` per collection or folder). This format is used by Postman's [Native Git](https://learning.postman.com/docs/use/native-git/overview/) feature and requires the **Postman desktop app (v12 or later)**. The web app can't open it.
 
 ## Getting started
 
-1. Clone this repository:
+Clone this repository first:
 
-   ```shell
-   git clone https://github.com/Paytestlab/AutomationSoftware.API.Definitions.git
-   ```
+```shell
+git clone https://github.com/Paytestlab/AutomationSoftware.API.Definitions.git
+```
 
-2. In the Postman desktop app, open a workspace (any workspace, including a new or personal one).
-3. Click **Local Files**, select **Open Folder** and choose the cloned repository's root folder. Postman opens the collections and documents in **Local** mode. See [Connect a folder and set up Git](https://learning.postman.com/docs/use/native-git/sync/#connect-a-folder-and-set-up-git).
-4. Open the collection you need and set its **collection variables** (see the sections below). Base URLs default to `http://localhost:8000` for PaytestAPI and `https://paytesthub.cloud` for PaytestHub. If you work with several setups, create your own Postman environments that override these variables.
+### Bruno (recommended)
+
+1. Install [Bruno](https://www.usebruno.com/downloads) (desktop app). The collections use the YAML collection format, so use a recent version.
+2. In Bruno, click **Collections → Open Collection** and select one of the collection folders inside `bruno/`, for example `bruno/PaytestHub API`. Repeat for each collection you need. Open the collection folder itself (the one that contains `opencollection.yml`), not the `bruno/` folder.
+3. Set the variables of the collection (see the sections below):
+   - **Collection variables:** open the collection settings → **Vars**, and fill in the values, for example `ApiUrl`.
+   - **Environments:** the `PaytestHub API` collection has a `Testing` environment. Select it in the environment dropdown at the top right, then enter your API token as the value of the secret variable `BearerToken`. Create more environments for your own setups, for example `Local` or `Production`.
+4. Open a request and click **Send** (`Ctrl+Enter`).
+
+Bruno stores everything as plain files, so `git pull` in the cloned folder is all you need to get updates. Bruno also has a CLI (`npm install -g @usebruno/cli`) to run a collection from a terminal or CI pipeline, for example `bru run --env Testing` from inside a collection folder.
+
+> **Keep secrets local.** Mark tokens and passwords as **secret** variables in Bruno. Secret values are stored in Bruno's local app data, not in the collection files, so they aren't committed to Git. Never type a token directly into a request header or body.
+
+### Postman (being phased out)
+
+1. In the Postman desktop app, open a workspace (any workspace, including a new or personal one).
+2. Click **Local Files**, select **Open Folder** and choose the cloned repository's root folder. Postman opens the collections and documents in **Local** mode. See [Connect a folder and set up Git](https://learning.postman.com/docs/use/native-git/sync/#connect-a-folder-and-set-up-git).
+3. Open the collection you need and set its **collection variables** (see the sections below). Base URLs default to `http://localhost:8000` for PaytestAPI and `https://paytesthub.cloud` for PaytestHub. If you work with several setups, create your own Postman environments that override these variables.
 
 You only need Local mode to use the collections. Pushing to Postman Cloud is not needed and only works for members of the PaytestLab workspace. To get updates, run `git pull` in the cloned folder.
 
 > **Keep secrets local.** Enter tokens, passwords and IP addresses as local values in Postman, or use [Postman Vault](https://learning.postman.com/docs/use/postman-vault/postman-vault-secrets/). Don't commit them to Git.
+
+> **Variable names differ between the tools in the PaytestHub API collection** (for example `BEARER_TOKEN` in Postman and `BearerToken` in Bruno). The PaytestHub section below lists both. The other collections use the same names in both tools.
 
 ---
 
@@ -61,7 +86,7 @@ Base path: `http://<host>:8000/ExtensionApi/V2`
 | `POST` | `/TestCleanup/{environmentId}` | End a test case; extensions clean up (for example, robot motors off). |
 | `POST` | `/ExecuteTest/{environmentId}` | Run a complete test in one call: initialize → execute → clean up. |
 
-`{environmentId}` selects the extension environment (supported since Extensions API 3.0.0). If you omit it, the request runs on the first configured environment. The sample collection omits it.
+`{environmentId}` selects the extension environment (supported since Extensions API 3.0.0). If you omit it, the request runs on the first configured environment. The Postman sample collection omits it. The Bruno requests have an `environmentId` path parameter, so set it in each request, or remove it from the URL to use the first environment.
 
 ### Managing the test lifetime
 
@@ -107,7 +132,7 @@ Base path: `http://<host>:8000/ExtensionApi/V2`
 
 HTTP `200` means the request was processed without an exception. Still check the response body to see whether each command succeeded. The sample requests check that `result.code` is `0`.
 
-### Postman collection: `Sample Commands Extensions.API V2`
+### Bruno and Postman collection: `Sample Commands Extensions.API V2`
 
 | Folder | Shows |
 |--------|-------|
@@ -174,7 +199,7 @@ Multiplexer status is `Online`, `Offline` or `Error`. Slot status is `Empty`, `I
 
 To use a card in a test, send a `select` command to the **Probe** extension through PaytestAPI. Select either directly with `--mux` and `--slot`, or by filters such as `--label`, `--pan`, `--brand`, `--aid` or `--interface`. When the test is done, send `release`. See the `Probe` folder of the PaytestAPI sample collection and the *Probe* page on [docs.paytesthub.cloud](https://docs.paytesthub.cloud).
 
-### Postman collection: `PaytestAPI - CardHub example commands`
+### Bruno and Postman collection: `PaytestAPI - CardHub example commands`
 
 | Variable | Example | Description |
 |----------|---------|-------------|
@@ -247,8 +272,6 @@ Under **Administration → Reporting**, a report group can notify you (for examp
 | `Content-Type` | `application/json` (for `POST` and `PUT` bodies) |
 | `Accept` | `application/json` |
 | `X-Requested-With` | `XMLHttpRequest` (recommended). Without it, an unauthenticated request is redirected (`302`) to the login page instead of returning `401`. |
-
-The `RequestVerificationToken` header that appears in cURL commands copied from a browser is **not** needed with an API token.
 
 ### Finding the IDs
 
@@ -333,15 +356,17 @@ To open a run in the UI, go to `https://paytesthub.cloud/test-runs/{testRunId}`.
 
 Error responses contain a JSON body with `error.message` describing the problem.
 
-### Postman collection: `PaytestHub API`
+### Bruno and Postman collection: `PaytestHub API`
 
-| Variable | Description |
-|----------|-------------|
-| `API_URL` | `https://paytesthub.cloud/api/app` |
-| `BEARER_TOKEN` | Your API token. Keep it as a local value only and never commit it. |
-| `TEST_CASE_ID`, `TEST_SET_ID` | IDs of the test case or test set to execute. |
-| `AGENT_ID`, `ENVIRONMENT_ID` | IDs of the agent and its environment. |
-| `TEST_RUN_ID` | Set automatically by the execute requests. Used by `/status`, `/result` and `/abort-test-run`. |
+| Bruno variable | Postman variable | Description |
+|----------------|------------------|-------------|
+| `ApiUrl` | `API_URL` | `https://paytesthub.cloud/api/app` |
+| `BearerToken` | `BEARER_TOKEN` | Your API token. In Bruno, enter it as the secret variable of the `Testing` environment. Keep it as a local value only and never commit it. |
+| `TestCaseId`, `TestSetId` | `TEST_CASE_ID`, `TEST_SET_ID` | IDs of the test case or test set to execute. |
+| `AgentId`, `EnvironmentId` | `AGENT_ID`, `ENVIRONMENT_ID` | IDs of the agent and its environment. |
+| `TestRunId` | `TEST_RUN_ID` | Set automatically by the execute requests. Used by `/status`, `/result` and `/abort-test-run`. |
+
+In Bruno the requests are grouped in the folders `TestRuns` (execute, status, result, abort) and `Configuration`.
 
 Run **/execute-test-case** or **/execute-test-set**, then run **/status** until the run is finished, and finally **/result** (or **/abort-test-run**).
 

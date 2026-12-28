@@ -1,0 +1,7 @@
+info:
+  name: Single Execute Step Test
+  type: folder
+  seq: 5
+
+request:
+  auth: inherit

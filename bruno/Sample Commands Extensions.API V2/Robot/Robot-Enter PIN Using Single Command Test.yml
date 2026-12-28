@@ -1,0 +1,62 @@
+info:
+  name: Robot-Enter PIN Using Single Command Test
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{ApiUrl}}/ExecuteTest/:environmentId"
+  params:
+    - name: environmentId
+      value: "{{EnvironmentId}}"
+      type: path
+  body:
+    type: json
+    data: "[\r
+
+      \  {\r
+
+      \    \"target\": \"Robot-1\",\r
+
+      \    \"AutomationCommands\": [\r
+
+      \      {\r
+
+      \        \"Version\": \"1.0\",\r
+
+      \        \"Command\": \"1;2;3;4;OK\"\r
+
+      \      }\r
+
+      \    ]\r
+
+      \  }\r
+
+      ]"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: after-response
+      code: "test(\"Status test\", function () {\r
+
+        \    expect(res.getStatus()).to.equal(200);\r
+
+        });\r
+
+        \r
+
+        test(\"Validate Result\", function () {\r
+
+        \    var response = res.getBody();\r
+
+        \    expect(response.result.code).to.eql(0);\r
+
+        });"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
